@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felanmälan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus { border-color: var(--primary); }
+    input::placeholder, textarea::placeholder { color: #c0ccd8; }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 0.5rem;
+    }
+
+    button:hover { background: var(--primary-dark); }
+
+    .checkboxes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 400;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .success {
+      display: none;
+      margin-top: 1.5rem;
+      background: #dbeafe;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .success.show { display: block; }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: #ef4444;
+      min-height: 1.2em;
+      margin-top: 0.3rem;
+    }
+
+    input.error { border-color: #ef4444; }
+
+    .required::after {
+      content: ' *';
+      color: #ef4444;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      color: #b45309;
+    }
+
+    .modal p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 0.65rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0;
+      transition: background 0.15s;
+    }
+
+    .modal-btn:hover { background: var(--primary-dark); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Felanmälan</h1>
+  <p class="subtitle">Fyll i formuläret nedan för att anmäla ett fel i fastigheten.</p>
+
+  <form id="form" onsubmit="submitForm(event)">
+    <div class="field">
+      <label for="namn" class="required">Namn</label>
+      <input type="text" id="namn" placeholder="För- och efternamn" autocomplete="name" />
+    </div>
+
+    <div class="field">
+      <label for="adress" class="required">Adress</label>
+      <input type="text" id="adress" placeholder="Gatuadress" autocomplete="street-address" />
+    </div>
+
+    <div class="field">
+      <label for="mailadress" class="required">Mailadress</label>
+      <input type="email" id="mailadress" placeholder="din@epost.se" autocomplete="email" />
+    </div>
+
+    <div class="field">
+      <label for="telefon" class="required">Telefonnummer</label>
+      <input type="tel" id="telefon" placeholder="t.ex. 070-123 45 67" autocomplete="tel" />
+    </div>
+
+    <div class="field">
+      <label for="lgh" class="required">Lägenhetsnummer</label>
+      <input type="text" id="lgh" placeholder="t.ex. 10-1302" autocomplete="off" />
+      <div class="error-msg" id="lgh-error"></div>
+    </div>
+
+    <div class="field">
+      <label class="required">Typ av fel</label>
+      <div class="checkboxes">
+        <label class="checkbox-label">
+          <input type="checkbox" id="fel-fastighet" />
+          Fel i fastigheten
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="fel-lagenhet" />
+          Fel i min lägenhet
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="beskrivning" class="required">Beskrivning av problemet</label>
+      <textarea id="beskrivning" placeholder="Beskriv vad som är fel så detaljerat som möjligt..."></textarea>
+    </div>
+
+    <button type="submit">Skicka felanmälan</button>
+  </form>
+
+  <div class="success" id="success">
+    Din felanmälan har skickats in. Tack!
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2>Observera</h2>
+    <p>Fel i din lägenhet är inget som förvaltaren hanterar, utan detta ansvarar du själv för. Förutom när det rör värme eller ventilation.</p>
+    <button class="modal-btn" onclick="closeModal()">Jag förstår</button>
+  </div>
+</div>
+
+<script>
+  const MAILTO = 'styrelsen@brfturbinhallen.se';
+
+  const lghInput = document.getElementById('lgh');
+  const lghError = document.getElementById('lgh-error');
+
+  lghInput.addEventListener('input', () => {
+    lghInput.classList.remove('error');
+    lghError.textContent = '';
+  });
+
+  lghInput.addEventListener('blur', () => {
+    const val = lghInput.value.trim();
+    if (val && !validateLgh(val)) {
+      lghInput.classList.add('error');
+      lghError.textContent = 'Format: 1–2 siffror, bindestreck, 4 siffror (t.ex. 10-1302 eller 1-1204)';
+    }
+  });
+
+  function validateLgh(value) {
+    const match = value.match(/^(\d{1,2})-(\d{4})$/);
+    if (!match) return false;
+    const port = parseInt(match[1], 10);
+    return port >= 1 && port <= 15;
+  }
+
+  document.getElementById('fel-lagenhet').addEventListener('change', function () {
+    if (this.checked) {
+      document.getElementById('modal-overlay').classList.add('show');
+    }
+  });
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+
+    const namn = document.getElementById('namn').value.trim();
+    const adress = document.getElementById('adress').value.trim();
+    const mailadress = document.getElementById('mailadress').value.trim();
+    const telefon = document.getElementById('telefon').value.trim();
+    const lgh = document.getElementById('lgh').value.trim();
+    const beskrivning = document.getElementById('beskrivning').value.trim();
+    const felFastighet = document.getElementById('fel-fastighet').checked;
+    const felLagenhet = document.getElementById('fel-lagenhet').checked;
+
+    if (!namn || !adress || !mailadress || !telefon || !lgh || !beskrivning) {
+      alert('Vänligen fyll i alla fält.');
+      return;
+    }
+
+    if (!validateLgh(lgh)) {
+      lghInput.classList.add('error');
+      lghError.textContent = 'Format: 1–2 siffror, bindestreck, 4 siffror (t.ex. 10-1302 eller 1-1204)';
+      lghInput.focus();
+      return;
+    }
+
+    if (!felFastighet && !felLagenhet) {
+      alert('Vänligen välj typ av fel.');
+      return;
+    }
+
+    const typAvFel = [
+      felFastighet ? 'Fel i fastigheten' : '',
+      felLagenhet ? 'Fel i min lägenhet' : ''
+    ].filter(Boolean).join(', ');
+
+    const subject = encodeURIComponent('Felanmälan – ' + typAvFel);
+    const body = encodeURIComponent(
+      `Namn: ${namn}\nAdress: ${adress}\nMailadress: ${mailadress}\nTelefonnummer: ${telefon}\nLägenhetsnummer: ${lgh}\nTyp av fel: ${typAvFel}\n\nBeskrivning:\n${beskrivning}`
+    );
+
+    window.location.href = `mailto:${MAILTO}?cc=${encodeURIComponent(mailadress)}&subject=${subject}&body=${body}`;
+
+    document.getElementById('form').style.display = 'none';
+    document.getElementById('success').classList.add('show');
+  }
+</script>
+
+</body>
+</html>
